@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>To Yacine — My Confession</title>
+  <style>
+    :root{
+      --bg1:#070617;
+      --bg2:#0f2740;
+      --accent:#ffd6e0;
+      --muted:#b6c5d9;
+      --highlight:#ff9bb3;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:"Segoe UI",sans-serif}
+    body{
+      display:grid;place-items:center;padding:28px;
+      background:linear-gradient(270deg,var(--bg1),var(--bg2));
+      background-size:400% 400%;
+      animation:bgShift 35s ease infinite;
+      color:#fff;overflow:hidden;
+    }
+    @keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+    .sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .moon{
+      position:absolute;right:8%;top:8%;width:180px;height:180px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff 0%, #eee 40%, #ccc 70%, #aaa 100%);
+      box-shadow:0 0 50px rgba(255,255,255,.9);
+      display:flex;align-items:center;justify-content:center;
+      font-size:26px;font-weight:bold;font-family:"Cursive",serif;
+      color:#fff;
+      text-shadow:0 0 8px #ff8ac9,0 0 16px #aeefff,0 0 24px #fff;
+    }
+    .moon span{color:#fff;}
+
+    canvas{position:fixed;inset:0;z-index:0}
+
+    .card{position:relative;z-index:5;width:min(820px,96vw);background:rgba(10,14,30,.75);backdrop-filter:blur(10px);border-radius:20px;padding:28px;box-shadow:0 12px 45px rgba(0,0,0,.5);text-align:center}
+    h1{font-size:clamp(24px,5vw,36px);color:var(--accent);margin-bottom:14px;text-shadow:0 0 6px #ffb0c8}
+    p.lead{color:var(--muted);margin-bottom:24px;font-size:18px}
+
+    .line{display:none;font-size:19px;line-height:1.7;margin:20px 0;opacity:0;transition:opacity 1s;color:#fff;text-shadow:0 0 8px #fff,0 0 12px #ffb6d9}
+    .line.show{display:block;opacity:1}
+
+    .controls{display:flex;gap:12px;justify-content:center;margin-top:18px}
+    .btn{background:var(--highlight);border:none;color:#222;padding:12px 22px;border-radius:12px;font-weight:600;cursor:pointer;transition:.3s;box-shadow:0 0 12px rgba(255,155,179,.6)}
+    .btn:hover{background:#ffdbe8;box-shadow:0 0 18px rgba(255,155,179,.9)}
+
+    .signature{text-align:center;margin-top:22px;color:var(--accent);font-style:italic;display:none;font-size:18px}
+    .signature span{color:#ff80a8;font-weight:bold;text-shadow:0 0 6px #ffb0c8}
+
+    .goodnight{text-align:center;margin-top:14px;color:#bcdfff;font-size:17px;display:none;font-style:italic;text-shadow:0 0 8px #aeefff}
+    .heartbreak{text-align:center;margin-top:10px;font-size:30px;display:none;animation:pulse 2s infinite;color:#ff4d6d;text-shadow:0 0 8px #ff6b81,0 0 12px #ff99ad}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+    .farewell{text-align:center;margin-top:10px;color:#a9bbd6;font-size:16px;display:none;font-style:italic}
+  </style>
+</head>
+<body>
+  <div class="sky">
+    <div class="moon"><span>Yacino</span></div>
+    <canvas id="stars"></canvas>
+  </div>
+
+  <main class="card">
+    <h1>To My Dearest Yacine</h1>
+    <p class="lead">Under this radiant full moon, my heart finally speaks…</p>
+    <div class="story">
+      <p class="line">I am not Nour… It’s me, Rania.</p>
+      <p class="line">From the very first glance, a deep admiration began to bloom in me.</p>
+      <p class="line">When I got to know you more, that admiration only grew stronger and brighter.</p>
+      <p class="line">I respect you deeply, Yacine, and I cherish every single moment we shared.</p>
+      <p class="line">I never meant to deceive you… I was only afraid you’d walk away if you knew the truth.</p>
+      <p class="line">But the truth is: you became my best friend, and secretly, the one who holds my heart.</p>
+      <p class="line">I truly enjoyed sharing reels with you on Instagram — those little moments meant the world to me.</p>
+      <p class="line">You’ve been a light in my days, someone I sincerely admire and deeply appreciate.</p>
+      <p class="line">Yacine… you will always be the one I care for with all my heart.</p>
+    </div>
+    <div class="controls">
+      <button id="next" class="btn">Next</button>
+    </div>
+    <div id="sig" class="signature">Created with love by your friend, <span>Rania 🌙</span></div>
+    <div id="goodnight" class="goodnight">Good night, Yacine… Sweet dreams ✨🌙</div>
+    <div id="heartbreak" class="heartbreak">💔 😘</div>
+    <div id="farewell" class="farewell">This is not goodbye… just my heart speaking in silence.</div>
+  </main>
+
+  <script>
+    const canvas=document.getElementById('stars');
+    const ctx=canvas.getContext('2d');
+    let w=canvas.width=innerWidth;
+    let h=canvas.height=innerHeight;
+    function rand(min,max){return Math.random()*(max-min)+min}
+    const stars=[];
+    for(let i=0;i<160;i++){stars.push({x:rand(0,w),y:rand(0,h),r:rand(0.5,1.8),o:rand(.3,1)})}
+    function drawStars(){ctx.clearRect(0,0,w,h);for(const s of stars){ctx.beginPath();ctx.globalAlpha=s.o;ctx.fillStyle='#fff';ctx.arc(s.x,s.y,s.r,0,2*Math.PI);ctx.fill()}}
+    function twinkle(){for(const s of stars){s.o+= (Math.random()-.5)*0.25;if(s.o<.2) s.o=.2;if(s.o>1) s.o=1}drawStars()}
+    setInterval(twinkle,600);
+    addEventListener('resize',()=>{w=canvas.width=innerWidth;h=canvas.height=innerHeight;})
+
+    const lines=document.querySelectorAll('.line');
+    const next=document.getElementById('next');
+    const sig=document.getElementById('sig');
+    const goodnight=document.getElementById('goodnight');
+    const heartbreak=document.getElementById('heartbreak');
+    const farewell=document.getElementById('farewell');
+    let idx=-1;
+    let current=null;
+
+    function showNext(){
+      if(current){current.classList.remove('show');}
+      idx++;
+      if(idx<lines.length){
+        current=lines[idx];
+        current.classList.add('show');
+      }else if(idx===lines.length){
+        sig.style.display='block';
+      }else if(idx===lines.length+1){
+        goodnight.style.display='block';
+      }else if(idx===lines.length+2){
+        heartbreak.style.display='block';
+      }else{
+        next.style.display='none';
+        farewell.style.display='block';
+      }
+    }
+    next.addEventListener('click',showNext);
+  </script>
+</body>
+</html>
